@@ -1,13 +1,11 @@
 package com.example.vehiclerentalbackend1.Service;
 
-import com.example.vehiclerentalbackend1.Models.SignupRequest;
+import com.example.vehiclerentalbackend1.Dto.SignupRequest;
 import com.example.vehiclerentalbackend1.Models.User;
 import com.example.vehiclerentalbackend1.Repository.UserRepo;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
-
-import java.util.Optional;
 
 @Service
 public class UserService {

@@ -7,6 +7,7 @@ import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
+import java.security.SignatureException;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -22,7 +23,7 @@ public class GlobalExceptionHandler {
         return new ResponseEntity<>(response, HttpStatus.UNAUTHORIZED);
     }
 
-    @ExceptionHandler(io.jsonwebtoken.security.SignatureException.class)
+    @ExceptionHandler(SignatureException.class)
     public ResponseEntity<Map<String, String>> handleInvalidJwt() {
 
         Map<String, String> res = new HashMap<>();

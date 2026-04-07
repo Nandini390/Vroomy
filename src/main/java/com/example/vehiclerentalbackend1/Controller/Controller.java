@@ -30,19 +30,12 @@ public class Controller {
     @Autowired
     private UserRepo userRepo;
 
-    @GetMapping("/hello")
-    public String hello(){
-        return "Hi there";
-    }
-
     @PostMapping("/rent")
     public Rental rentVehicle(@RequestBody Rental rental, Principal principal) {
 
         User user = userRepo.findByUsername(principal.getName())
                 .orElseThrow(() -> new RuntimeException("User not found"));
-
         rental.setUser(user);
-
         return rentalRepo.save(rental);
     }
 
@@ -62,7 +55,6 @@ public class Controller {
 
     @DeleteMapping("/rental/{id}")
     public ResponseEntity<String> deleteRental(@PathVariable Long id) {
-
         rentalRepo.deleteById(id);
         return ResponseEntity.ok("Deleted");
     }

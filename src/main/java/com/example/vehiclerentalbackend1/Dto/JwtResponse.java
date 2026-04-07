@@ -1,4 +1,4 @@
-package com.example.vehiclerentalbackend1.Models;
+package com.example.vehiclerentalbackend1.Dto;
 
 
 import lombok.*;
