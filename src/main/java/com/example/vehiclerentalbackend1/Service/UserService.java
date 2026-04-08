@@ -1,36 +1,39 @@
 package com.example.vehiclerentalbackend1.Service;
 
-import com.example.vehiclerentalbackend1.Dto.SignupRequest;
+import com.example.vehiclerentalbackend1.Models.Rental;
 import com.example.vehiclerentalbackend1.Models.User;
+import com.example.vehiclerentalbackend1.Repository.RentalRepo;
 import com.example.vehiclerentalbackend1.Repository.UserRepo;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.security.crypto.password.PasswordEncoder;
+import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
+import java.security.Principal;
+
 @Service
+@RequiredArgsConstructor
 public class UserService {
 
-    @Autowired
-    private UserRepo r1;
+    private UserRepo userRepo;
+    private RentalRepo rentalRepo;
 
-    @Autowired
-    private PasswordEncoder passwordEncoder;
-
-    public User registerUser(SignupRequest req) {
-
-        if (r1.existsByEmail(req.getEmail())) {
-            throw new RuntimeException("Email already registered");
-        }
-
-        User user = new User();
-        user.setName(req.getName());
-        user.setUsername(req.getUsername());
-        user.setEmail(req.getEmail());
-        user.setPassword(passwordEncoder.encode(req.getPassword()));
-
-        return r1.save(user);
+    public Rental RentVehicle(Rental rental, Principal principal) {
+        User user = userRepo.findByUsername(principal.getName())
+                .orElseThrow(() -> new RuntimeException("User not found"));
+        rental.setUser(user);
+        return rentalRepo.save(rental);
     }
 
+    public Page<Rental> getMyRentals(Principal principal, Pageable pageable) {
+        User user = userRepo.findByUsername(principal.getName())
+                .orElseThrow(() -> new RuntimeException("User not found"));
+        return rentalRepo.findByUser(user, pageable);
+    }
 
+    public String deleteRental(Long id){
+        rentalRepo.deleteById(id);
+        return "deleted";
+    }
 
 }

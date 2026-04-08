@@ -5,7 +5,7 @@ import com.example.vehiclerentalbackend1.Dto.JwtResponse;
 import com.example.vehiclerentalbackend1.Dto.SignupRequest;
 import com.example.vehiclerentalbackend1.Models.User;
 import com.example.vehiclerentalbackend1.Security.JwtHelper;
-import com.example.vehiclerentalbackend1.Service.UserService;
+import com.example.vehiclerentalbackend1.Service.AuthService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -26,7 +26,7 @@ public class AuthController {
     private JwtHelper helper;
 
     @Autowired
-    private UserService userService;
+    private AuthService userService;
 
     @Autowired
     private AuthenticationManager manager;

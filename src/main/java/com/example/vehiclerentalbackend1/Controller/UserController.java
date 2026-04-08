@@ -1,11 +1,10 @@
 package com.example.vehiclerentalbackend1.Controller;
 
 import com.example.vehiclerentalbackend1.Models.Rental;
-import com.example.vehiclerentalbackend1.Models.User;
 import com.example.vehiclerentalbackend1.Repository.RentalRepo;
-import com.example.vehiclerentalbackend1.Repository.UserRepo;
+import com.example.vehiclerentalbackend1.Service.AuthService;
 import com.example.vehiclerentalbackend1.Service.UserService;
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
@@ -15,48 +14,38 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 
 import java.security.Principal;
-import java.util.List;
 
 @RestController
 @CrossOrigin(origins = "*")
-public class Controller {
+@RequiredArgsConstructor
+public class UserController {
 
-    @Autowired
-    private UserService userService;
+    private final AuthService authService;
+    private final RentalRepo rentalRepo;
+    private final UserService userService;
 
-    @Autowired
-    private RentalRepo rentalRepo;
-
-    @Autowired
-    private UserRepo userRepo;
 
     @PostMapping("/rent")
-    public Rental rentVehicle(@RequestBody Rental rental, Principal principal) {
-
-        User user = userRepo.findByUsername(principal.getName())
-                .orElseThrow(() -> new RuntimeException("User not found"));
-        rental.setUser(user);
-        return rentalRepo.save(rental);
+    public ResponseEntity<Rental> rentVehicle(@RequestBody Rental rental, Principal principal) {
+        Rental response=userService.RentVehicle(rental,principal);
+        return ResponseEntity.ok(response);
     }
 
     @GetMapping("/my-rentals")
-    public Page<Rental> getMyRentals(
+    public ResponseEntity<Page<Rental>> getMyRentals(
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "5") int size,
             Principal principal
     ) {
-        User user = userRepo.findByUsername(principal.getName())
-                .orElseThrow(() -> new RuntimeException("User not found"));
-
         Pageable pageable = PageRequest.of(page, size, Sort.by("id").descending());
-
-        return rentalRepo.findByUser(user, pageable);
+        Page<Rental> response=userService.getMyRentals(principal,pageable);
+        return ResponseEntity.ok(response);
     }
 
     @DeleteMapping("/rental/{id}")
     public ResponseEntity<String> deleteRental(@PathVariable Long id) {
-        rentalRepo.deleteById(id);
-        return ResponseEntity.ok("Deleted");
+        String response=userService.deleteRental(id);
+        return new ResponseEntity<>(response, HttpStatus.OK);
     }
 
 }
